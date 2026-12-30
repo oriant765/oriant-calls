@@ -216,3 +216,16 @@ button{cursor:pointer}
   .mobile-nav-item{font-size:8px}
   .content{padding-left:12px;padding-right:12px}
 }
+
+
+/* Multi-participant screen sharing */
+.screen-share-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:2px 0 24px;text-align:left}
+.screen-share-tile{min-width:0;overflow:hidden;border:1px solid #ffffff20;border-radius:12px;background:#111426}
+.screen-share-video{position:relative;width:100%;aspect-ratio:16/9;background:#0d1020;display:grid;place-items:center}
+.screen-share-video video{display:block;width:100%;height:100%;max-height:380px;object-fit:contain}
+.pip-button{position:absolute;right:9px;top:9px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff35;border-radius:9px;background:#171a2dcc;color:#fff;backdrop-filter:blur(8px)}
+.pip-button:hover{background:#5758d6}
+.screen-share-caption{min-height:39px;padding:0 12px;display:flex;align-items:center;gap:8px;color:#dfe1ef;font-size:11px}
+.screen-share-caption svg{color:#a7a8f0;flex-shrink:0}
+.room-call-controls .control.screen-active{background:#5557c8;border-color:#7779e2;color:#fff}
+@media(max-width:600px){.screen-share-grid{grid-template-columns:minmax(0,1fr);gap:10px}.screen-share-video video{max-height:260px}.room-call-controls .control{min-width:68px;padding:0 9px}}
