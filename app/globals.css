@@ -154,3 +154,28 @@ button{cursor:pointer}
 .room-foot{display:flex;align-items:center;gap:8px;margin-top:22px;color:#999eaa;font-size:10px}
 .room-foot span{font-size:8px;color:#61b991}
 @media(max-width:600px){.room-page{padding:18px 13px 40px}.room-page-head{margin-bottom:38px}.room-panel{padding:25px 19px;border-radius:15px}.room-panel>h1{font-size:31px}.room-call-card{padding:30px 15px}.room-call-controls .control{flex-direction:column}.room-foot{line-height:1.6;align-items:flex-start}}
+
+
+.friends-panel{margin:0 0 42px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.friends-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.friends-head h2{font:800 21px Manrope,sans-serif;letter-spacing:-.6px;margin:7px 0 4px}
+.friends-head p{margin:0;color:#9297a3;font-size:11px}
+.friends-total{font-size:10px;color:#6869c8;background:#efefff;padding:6px 9px;border-radius:8px}
+.friend-add-row{display:flex;gap:9px}
+.friend-add-row input{height:42px;min-width:0;flex:1;border:1px solid #e3e5eb;border-radius:9px;padding:0 12px;outline:0;font-size:12px}
+.friend-add-row input:focus{border-color:#8586df;box-shadow:0 0 0 3px #5758d615}
+.friend-add-row .primary-button{height:42px;white-space:nowrap}
+.friend-feedback{margin-top:10px;color:#7374c7;font-size:11px}
+.friend-subsection{display:grid;gap:9px;margin-top:20px}
+.friend-subsection> b{font-size:11px;color:#606575}
+.friend-row{display:flex;align-items:center;gap:10px;min-height:49px;padding:7px 9px;border:1px solid #eff0f4;border-radius:9px}
+.friend-name{display:grid;gap:3px;flex:1;min-width:0}
+.friend-name b{font-size:11px}.friend-name small{font-size:10px;color:#969ba7}
+.friend-accept,.friend-decline{border:1px solid #e5e6ed;background:white;border-radius:7px;padding:7px 10px;font-size:10px;color:#5d60c6}
+.friend-accept{background:#f0f0ff;border-color:#e4e4ff}
+.friend-decline{color:#9297a3}
+.friend-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.friend-chip{display:inline-flex;align-items:center;gap:7px;background:#f7f7fb;border:1px solid #eeeeF4;border-radius:20px;padding:7px 10px;font-size:10px;color:#626777}
+.friend-online-dot{width:6px;height:6px;background:#58b88e;border-radius:50%}
+.friends-empty{margin-top:14px;padding:13px;border-radius:9px;background:#f8f8fc;color:#969ba7;font-size:10px}
+@media(max-width:600px){.friends-panel{padding:16px}.friend-add-row{flex-direction:column}.friend-add-row .primary-button{width:100%}.friend-row{flex-wrap:wrap}}
