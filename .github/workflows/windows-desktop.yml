@@ -39,7 +39,7 @@ jobs:
         run: node -e "const fs=require('fs');const p=require('./package.json');p.build.electronVersion=require('electron/package.json').version;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
 
       - name: Build Windows installer
-        run: npm run desktop:dist
+        run: npm run desktop:dist -- --publish never
 
       - name: Upload installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
