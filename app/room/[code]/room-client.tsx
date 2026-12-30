@@ -45,7 +45,13 @@ export default function RoomClient({ code }: { code:string }) {
       audio.srcObject=e.streams[0];
       void audio.play().catch(()=>{});
     };
-    pc.onconnectionstatechange=()=>{\n      const states=[...pcs.current.values()].map(peer=>peer.connectionState);\n      if(states.some(state=>state==="connected"))setVoiceState("Подключено");\n      else if(states.some(state=>state==="connecting"))setVoiceState("Соединяем участников…");\n      else if(states.length===0)setVoiceState("Ожидаем участников");\n      if(pc.connectionState==="failed"||pc.connectionState==="closed"){pc.close();pcs.current.delete(id)}\n    };
+    pc.onconnectionstatechange=()=>{
+      const states=[...pcs.current.values()].map(peer=>peer.connectionState);
+      if(states.some(state=>state==="connected"))setVoiceState("Подключено");
+      else if(states.some(state=>state==="connecting"))setVoiceState("Соединяем участников…");
+      else if(states.length===0)setVoiceState("Ожидаем участников");
+      if(pc.connectionState==="failed"||pc.connectionState==="closed"){pc.close();pcs.current.delete(id)}
+    };
     pcs.current.set(id,pc);return pc;
   },[send]);
 
