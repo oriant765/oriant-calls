@@ -168,7 +168,7 @@ export default function Home() {
             </div>
           ) : (
             <>
-              <div className="welcome-row"><div><h1>Хорошо, что вы здесь.</h1></div><div className="welcome-art" aria-hidden="true"><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-core"><AudioLines size={32}/></div><span className="art-dot dot-a"/><span className="art-dot dot-b"/><span className="art-dot dot-c"/></div></div>
+              <div className="welcome-row"><div><h1>{user ? `Привет, ${user.username || user.display_name || user.email}` : "Хорошо, что вы здесь."}</h1></div><div className="welcome-art" aria-hidden="true"><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-core"><AudioLines size={32}/></div><span className="art-dot dot-a"/><span className="art-dot dot-b"/><span className="art-dot dot-c"/></div></div>
               <div className="quick-actions"><button className="primary-button" onClick={() => user ? setShowCreate(true) : router.push("/login")}><Plus size={18}/> Создать комнату</button>{!user && <button className="secondary-button" onClick={() => router.push("/register")}>Создать аккаунт <span>→</span></button>}</div>
               <div className="section-heading"><div><h2>{showRecent ? "Недавние комнаты" : "Ваши комнаты"}</h2><p>{showRecent ? "Последние созданные комнаты" : user ? "Все ваши разговоры в одном месте" : "Войдите, чтобы сохранять и создавать комнаты"}</p></div><div className="search-box"><Search size={16}/><input placeholder="Найти комнату..." value={query} onChange={e => setQuery(e.target.value)}/></div></div>
               {error && <div className="auth-error" role="alert">{error}</div>}
