@@ -58,7 +58,7 @@ wss.on("connection", (ws) => {
   const { room: roomCode, participantId, displayName } = ws.claims;
   if (!rooms.has(roomCode)) rooms.set(roomCode, new Map());
   const room = rooms.get(roomCode);
-  if (room.size >= 8) { send(ws, { type:"error", message:"Комната заполнена." }); ws.close(1008, "room_full"); return; }
+  if (room.size >= 32) { send(ws, { type:"error", message:"Комната заполнена." }); ws.close(1008, "room_full"); return; }
   if ([...room.values()].some(peer => peer.claims.participantId === participantId)) {
     send(ws, { type:"error", message:"Это подключение уже активно." }); ws.close(1008, "duplicate"); return;
   }
