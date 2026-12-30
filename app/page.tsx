@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   AudioLines, Bell, Check, ChevronDown, CircleHelp, Headphones, LayoutGrid,
   Link2, LogOut, Mic, MicOff, Plus, Search, Settings2, ShieldCheck,
-  Sparkles, Users, Volume2, Waves, X
+  Sparkles, Users, Volume2, Waves, X, UserRound
 } from "lucide-react";
 
 type User = { id: string; email: string; display_name: string; username: string | null };
@@ -147,7 +147,7 @@ export default function Home() {
       </aside>
 
       <section className="main-area">
-        <header className="topbar"><div className="breadcrumbs">{active ? active.title : ""}</div><div className="top-actions"><button className="icon-button" aria-label="Уведомления"><Bell size={18}/></button><span className="top-avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span></div></header>
+        <header className="topbar"><div className="breadcrumbs">{active ? active.title : ""}</div></header>
         <div className="content">
           {user && !active && <section className="friends-panel">
             <div className="friends-head"><div><div className="eyebrow">ВАШЕ ОКРУЖЕНИЕ</div><h2>Друзья</h2><p>Добавляйте людей по нику или почте и заходите в их комнаты.</p></div><span className="friends-total">{social.friends.length} друзей</span></div>
@@ -178,6 +178,15 @@ export default function Home() {
         </div>
       </section>
 
+      <nav className="mobile-nav" aria-label="Основная навигация">
+        <button className={!showRecent ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => {setActive(null);setShowRecent(false)}}><LayoutGrid size={19}/><span>Комнаты</span></button>
+        <button className={showRecent ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => {setActive(null);setShowRecent(true)}}><Waves size={19}/><span>Недавние</span></button>
+        <button className="mobile-nav-item mobile-create" onClick={() => user ? setShowCreate(true) : router.push("/login")}><Plus size={21}/><span>Создать</span></button>
+        <div className="mobile-profile-wrap">
+          {showProfile && <div className="profile-menu mobile-profile-menu">{user ? <><Link href="/settings" onClick={()=>setShowProfile(false)}><Settings2 size={15}/>Настройки</Link><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login" onClick={()=>setShowProfile(false)}><LogOut size={15}/>Войти</Link><Link href="/register" onClick={()=>setShowProfile(false)}><Plus size={15}/>Создать аккаунт</Link></>}</div>}
+          <button className={showProfile ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => setShowProfile(v=>!v)}><span className="mobile-account-avatar">{user ? (user.username || user.display_name || user.email).slice(0,1).toUpperCase() : <UserRound size={18}/>}</span><span>Аккаунт</span></button>
+        </div>
+      </nav>
       {showCreate && <div className="modal-backdrop" onMouseDown={e => {if (e.target === e.currentTarget) setShowCreate(false)}}><div className="modal"><button className="modal-close" onClick={() => setShowCreate(false)}><X size={19}/></button><div className="modal-icon"><AudioLines size={22}/></div><h2>Создать комнату</h2><p>Придумайте название. Ссылку-приглашение можно будет отправить друзьям.</p><label htmlFor="room-name">Название комнаты</label><input id="room-name" autoFocus maxLength={80} placeholder="Например, Вечер с друзьями" value={roomName} onChange={e => setRoomName(e.target.value)} onKeyDown={e => {if(e.key==="Enter") void createRoom()}}/><button className="primary-button modal-submit" disabled={!roomName.trim()} onClick={() => void createRoom()}>Создать комнату <span>→</span></button></div></div>}
     </main>
   );
