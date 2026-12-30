@@ -136,7 +136,6 @@ export default function Home() {
       <aside className="sidebar">
         <Link className="brand" href="/"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></Link>
         <button className={`nav-item ${!showRecent ? "selected" : ""}`} onClick={() => {setActive(null);setShowRecent(false)}}><LayoutGrid size={18}/>Комнаты<span className="nav-count">{rooms.length}</span></button>
-        <button className={`nav-item ${showRecent ? "selected" : ""}`} onClick={() => {setActive(null);setShowRecent(true)}}><Waves size={18}/>Недавние</button>
         <div className="side-divider"/>
         <div className="side-label side-label-row">Ваши комнаты <button className="icon-button tiny" onClick={() => user ? setShowCreate(true) : router.push("/login")} aria-label="Создать комнату"><Plus size={16}/></button></div>
         <div className="side-rooms">{rooms.slice(0,4).map(room => <button key={room.id} className="side-room" onClick={() => router.push("/room/" + room.invite_code)}><span className="room-dot lavender"/><span>{room.title}</span></button>)}</div>
@@ -179,7 +178,6 @@ export default function Home() {
 
       <nav className="mobile-nav" aria-label="Основная навигация">
         <button className={!showRecent ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => {setActive(null);setShowRecent(false)}}><LayoutGrid size={19}/><span>Комнаты</span></button>
-        <button className={showRecent ? "mobile-nav-item selected" : "mobile-nav-item"} onClick={() => {setActive(null);setShowRecent(true)}}><Waves size={19}/><span>Недавние</span></button>
         <button className="mobile-nav-item mobile-create" onClick={() => user ? setShowCreate(true) : router.push("/login")}><Plus size={21}/><span>Создать</span></button>
         <div className="mobile-profile-wrap">
           {showProfile && <div className="profile-menu mobile-profile-menu">{user ? <><Link href="/settings" onClick={()=>setShowProfile(false)}><Settings2 size={15}/>Настройки</Link><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login" onClick={()=>setShowProfile(false)}><LogOut size={15}/>Войти</Link><Link href="/register" onClick={()=>setShowProfile(false)}><Plus size={15}/>Создать аккаунт</Link></>}</div>}
