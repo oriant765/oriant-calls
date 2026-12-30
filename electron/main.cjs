@@ -32,6 +32,9 @@ function createWindow() {
     title: "Oriant Calls",
     icon: createTrayIcon(),
     webPreferences: {
+      // Persist cookies, localStorage and IndexedDB between app launches.
+      // This keeps the user signed in after closing and reopening the desktop app.
+      partition: "persist:oriant-calls",
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
