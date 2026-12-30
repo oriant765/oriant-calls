@@ -3,6 +3,12 @@ name: Build Oriant Calls for Windows
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths:
+      - "electron/**"
+      - "package.json"
+      - ".github/workflows/windows-desktop.yml"
     tags:
       - "v*"
 
