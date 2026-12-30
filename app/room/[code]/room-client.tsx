@@ -11,6 +11,7 @@ type SignalMessage = { type:string; from?:string; participantId?:string; display
 export default function RoomClient({ code }: { code:string }) {
   const [room,setRoom]=useState<RoomInfo|null>(null);
   const [name,setName]=useState("");
+  const [hasAccountUsername,setHasAccountUsername]=useState(false);
   const [joined,setJoined]=useState(false);
   const [muted,setMuted]=useState(false);
   const [participants,setParticipants]=useState<Participant[]>([]);
@@ -28,6 +29,7 @@ export default function RoomClient({ code }: { code:string }) {
 
   useEffect(()=>{
     let live=true;
+    fetch("/api/auth/me",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(live&&d.user?.username){setName(d.user.username);setHasAccountUsername(true)}}).catch(()=>{});
     fetch("/api/rooms/"+code,{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Комната не найдена");if(live)setRoom(d.room)}).catch(e=>{if(live)setError(e.message)});
     return()=>{live=false};
   },[code]);
@@ -76,7 +78,7 @@ export default function RoomClient({ code }: { code:string }) {
   },[getPeer,send]);
 
   async function join(){
-    if(!name.trim())return;setBusy(true);setError("");
+    if(!name.trim()&&!hasAccountUsername)return;setBusy(true);setError("");
     try{
       const response=await fetch("/api/rooms/"+code,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({displayName:name.trim()})});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Не удалось войти в комнату");
@@ -101,7 +103,7 @@ export default function RoomClient({ code }: { code:string }) {
   if(error&&!room)return <main className="auth-page"><section className="auth-card"><h1>Комната недоступна</h1><p className="auth-sub">{error}</p><Link href="/" className="auth-switch">На главную</Link></section></main>;
   return <main className="room-page"><header className="room-page-head"><Link href="/" className="room-back"><ArrowLeft size={17}/> Oriant Calls</Link><button className="invite-button" onClick={copy}>{copied?<Check size={16}/>:<Copy size={16}/>} {copied?"Скопировано":"Скопировать ссылку"}</button></header>
     <section className="room-panel"><div className="eyebrow"><span className="pulse"/> ПРИГЛАШЕНИЕ В КОМНАТУ</div><h1>{room?.title||"Загрузка комнаты…"}</h1><p className="room-description">Создатель: {room?.host_name||"—"} · {joined?participants.length:(room?.people||0)} из {room?.max_participants||8} участников</p>
-    {!joined?<div className="join-card"><div className="room-hero-icon"><Headphones size={27}/></div><h2>Присоединиться к разговору</h2><p>Введите имя, которое увидят остальные участники.</p><label htmlFor="display-name">Ваше имя</label><input id="display-name" value={name} onChange={e=>setName(e.target.value)} maxLength={80} placeholder="Например, Алексей"/>{error&&<div className="auth-error">{error}</div>}<button className="primary-button modal-submit" disabled={!name.trim()||busy||!room} onClick={()=>void join()}>{busy?"Подключаем…":"Войти в комнату"} <span>→</span></button><small>Браузер может запросить доступ к микрофону.</small></div>
+    {!joined?<div className="join-card"><div className="room-hero-icon"><Headphones size={27}/></div><h2>Присоединиться к разговору</h2><p>{hasAccountUsername?"Ваш ник аккаунта будет показан всем участникам.":"Введите имя, которое увидят остальные участники."}</p>{!hasAccountUsername&&<><label htmlFor="display-name">Ваше имя</label><input id="display-name" value={name} onChange={e=>setName(e.target.value)} maxLength={80} placeholder="Например, Алексей"/>}</>{error&&<div className="auth-error">{error}</div>}<button className="primary-button modal-submit" disabled={(!name.trim()&&!hasAccountUsername)||busy||!room} onClick={()=>void join()}>{busy?"Подключаем…":"Войти в комнату"} <span>→</span></button><small>Браузер может запросить доступ к микрофону.</small></div>
     :<><div className="room-call-card"><div className="room-hero-icon"><AudioLines size={30}/></div><h2>{voiceState}</h2><p>Вы подключились к комнате {room?.title}</p><div className="room-participants">{participants.map(p=><div className="room-person" key={p.id}><span className="avatar">{p.display_name.slice(0,1).toUpperCase()}</span><span>{p.display_name}{p.id===participantId.current?" (вы)":""}</span></div>)}</div><div className="room-call-controls"><button className={muted?"control muted":"control"} onClick={toggleMute}>{muted?<MicOff size={20}/>:<Mic size={20}/>}<span>{muted?"Включить микрофон":"Выключить микрофон"}</span></button><button className="control"><Volume2 size={20}/><span>Звук</span></button><button className="control leave" onClick={leave}><PhoneOff size={20}/><span>Выйти</span></button></div></div>{error&&<div className="auth-error">{error}</div>}</>}
     <div className="room-foot"><ShieldCheckIcon/> Подключение по уникальному приглашению · Голосовая связь использует WebRTC</div></section>
   </main>;
