@@ -19,6 +19,18 @@ export async function DELETE(request:Request, context:{params:Promise<{code:stri
         RETURNING p.id`,
       [code,tokenHash],
     );
+    if (result.rowCount) {
+      await getPool().query(
+        `UPDATE public.oriant_calls_rooms r
+            SET empty_since = CASE WHEN EXISTS (
+              SELECT 1 FROM public.oriant_calls_participants p
+               WHERE p.room_id = r.id AND p.left_at IS NULL
+                 AND p.last_seen_at > now() - interval '45 seconds'
+            ) THEN NULL ELSE now() END
+          WHERE r.invite_code = $1 AND r.status = 'active'`,
+        [code],
+      );
+    }
     return NextResponse.json({ok:true,left:Boolean(result.rowCount)});
   }catch(error){
     console.error("room leave failed",error);
