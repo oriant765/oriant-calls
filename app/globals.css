@@ -129,3 +129,28 @@ button{cursor:pointer}
 
 .profile-menu a{width:100%;display:flex;gap:9px;align-items:center;padding:10px;border:0;background:white;text-align:left;border-radius:7px;color:#666c7a;font-size:12px;text-decoration:none}
 .profile-menu a:hover{background:#f6f6fb}
+
+.room-page{min-height:100vh;padding:28px 24px 60px;background:radial-gradient(ellipse at 50% 20%,#ededff 0%,#f6f7f9 52%,#f6f7f9 100%)}
+.room-page-head{max-width:980px;margin:0 auto 65px;display:flex;align-items:center;justify-content:space-between}
+.room-back{display:flex;align-items:center;gap:9px;color:#777d8c;text-decoration:none;font:700 15px Manrope,sans-serif}
+.room-panel{width:min(720px,100%);margin:0 auto;background:#fff;border:1px solid #ececf2;border-radius:20px;padding:38px;box-shadow:0 20px 70px #29294d0a}
+.room-panel>h1{font:800 clamp(30px,5vw,43px)/1.15 Manrope,sans-serif;letter-spacing:-1.6px;margin:16px 0 8px}
+.room-description{font-size:13px;color:#8b909e;margin:0 0 30px}
+.join-card{max-width:410px;margin:0 auto;padding:24px 0 5px;display:flex;flex-direction:column;align-items:stretch}
+.room-hero-icon{width:56px;height:56px;border-radius:17px;background:#efefff;color:#6264cf;display:grid;place-items:center;margin-bottom:18px}
+.join-card h2,.room-call-card h2{font:800 21px Manrope,sans-serif;letter-spacing:-.6px;margin:0 0 8px}
+.join-card p,.room-call-card>p{font-size:12px;line-height:1.6;color:#8b909e;margin:0 0 24px}
+.join-card label{font-size:11px;font-weight:700;margin-bottom:8px}
+.join-card input{height:45px;border:1px solid #e3e5eb;border-radius:9px;padding:0 13px;outline:0;font-size:12px}
+.join-card input:focus{border-color:#8586df;box-shadow:0 0 0 3px #5758d615}
+.join-card>small{font-size:10px;color:#a0a4af;text-align:center;margin-top:16px}
+.room-call-card{min-height:330px;background:linear-gradient(145deg,#25283d,#1b1e31);border-radius:16px;padding:38px 26px;color:white;display:flex;align-items:center;flex-direction:column;text-align:center}
+.room-call-card .room-hero-icon{background:#7779eb;color:#fff;box-shadow:0 15px 40px #7779eb45}
+.room-call-card h2{color:#fff}
+.room-call-card>p{margin-bottom:20px;color:#a7aabe}
+.room-participants{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:26px}
+.room-person{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#ffffff0d;border:1px solid #ffffff15;border-radius:10px;font-size:11px;color:#e3e5f1}
+.room-call-controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.room-foot{display:flex;align-items:center;gap:8px;margin-top:22px;color:#999eaa;font-size:10px}
+.room-foot span{font-size:8px;color:#61b991}
+@media(max-width:600px){.room-page{padding:18px 13px 40px}.room-page-head{margin-bottom:38px}.room-panel{padding:25px 19px;border-radius:15px}.room-panel>h1{font-size:31px}.room-call-card{padding:30px 15px}.room-call-controls .control{flex-direction:column}.room-foot{line-height:1.6;align-items:flex-start}}
