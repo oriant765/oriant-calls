@@ -1,0 +1,58 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AudioLines, ArrowLeft, LogOut, Settings2, UserRound } from "lucide-react";
+
+type User = { id: string; email: string; display_name: string };
+
+export default function SettingsPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(response => response.json())
+      .then(data => {
+        if (!alive) return;
+        if (!data.user) router.replace("/login");
+        else setUser(data.user);
+      })
+      .catch(() => { if (alive) router.replace("/login"); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [router]);
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
+
+  return (
+    <main className="auth-page">
+      <Link href="/" className="auth-back"><ArrowLeft size={15}/> Вернуться к комнатам</Link>
+      <section className="auth-card">
+        <Link className="brand auth-brand" href="/"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></Link>
+        <div className="modal-icon"><Settings2 size={22}/></div>
+        <h1>Настройки</h1>
+        <p className="auth-sub">Параметры вашего аккаунта.</p>
+        {loading ? <p className="auth-sub">Загружаем данные…</p> : user ? (
+          <div style={{display:"grid",gap:14}}>
+            <div className="settings-account-row" style={{display:"flex",alignItems:"center",gap:12,padding:"14px",border:"1px solid #ececf2",borderRadius:10}}>
+              <span className="avatar"><UserRound size={17}/></span>
+              <span style={{display:"grid",gap:4,minWidth:0}}>
+                <b style={{fontSize:13}}>{user.display_name || "Пользователь"}</b>
+                <small style={{fontSize:11,color:"#9296a2",overflowWrap:"anywhere"}}>{user.email}</small>
+              </span>
+            </div>
+            <button className="secondary-button" style={{width:"100%"}} onClick={signOut}><LogOut size={16}/> Выйти из аккаунта</button>
+          </div>
+        ) : <p className="auth-sub">Перенаправляем на вход…</p>}
+      </section>
+    </main>
+  );
+}
