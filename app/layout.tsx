@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body>{children}</body></html>;
+  return <html lang="ru"><head><script dangerouslySetInnerHTML={{__html: `try { if (localStorage.getItem("oriant-calls-theme") === "dark") document.documentElement.classList.add("dark"); } catch {}`}} /></head><body>{children}</body></html>;
 }
