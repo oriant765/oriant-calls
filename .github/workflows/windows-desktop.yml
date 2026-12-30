@@ -35,6 +35,9 @@ jobs:
       - name: Install desktop packaging tools
         run: npm install --no-save electron@latest electron-builder@latest
 
+      - name: Set Electron runtime version
+        run: node -e "const fs=require('fs');const p=require('./package.json');p.build.electronVersion=require('electron/package.json').version;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+
       - name: Build Windows installer
         run: npm run desktop:dist
 
