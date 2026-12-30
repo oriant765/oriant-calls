@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 type Context = { params: Promise<{ code: string }> };
-const joinSchema = z.object({ displayName: z.string().trim().min(1).max(80) });
+const joinSchema = z.object({ displayName: z.string().trim().max(80).optional().default("") });
 
 export async function GET(_request: Request, context: Context) {
   try {
@@ -34,7 +35,10 @@ export async function POST(request: Request, context: Context) {
     const { code } = await context.params;
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) return NextResponse.json({ error: "Ссылка недействительна." }, { status: 404 });
     const parsed = joinSchema.safeParse(await request.json());
-    if (!parsed.success) return NextResponse.json({ error: "Укажите имя участника." }, { status: 400 });
+    if (!parsed.success) return NextResponse.json({ error: "Некорректное имя участника." }, { status: 400 });
+    const user = await getCurrentUser();
+    const displayName = user?.username || parsed.data.displayName;
+    if (!displayName) return NextResponse.json({ error: "Введите имя участника." }, { status: 400 });
     await client.query("BEGIN");
     const found = await client.query(
       "SELECT id, max_participants FROM public.oriant_calls_rooms WHERE invite_code = $1 AND status = 'active' AND expires_at > now() FOR UPDATE",
@@ -57,7 +61,7 @@ export async function POST(request: Request, context: Context) {
     const inserted = await client.query(
       `INSERT INTO public.oriant_calls_participants (room_id, display_name, participant_token_hash)
        VALUES ($1, $2, $3) RETURNING id, display_name, joined_at`,
-      [target.id, parsed.data.displayName, (await import("node:crypto")).createHash("sha256").update(token).digest("hex")],
+      [target.id, displayName, (await import("node:crypto")).createHash("sha256").update(token).digest("hex")],
     );
     await client.query("COMMIT");
     return NextResponse.json({ participant: inserted.rows[0], participantToken: token }, { status: 201 });
