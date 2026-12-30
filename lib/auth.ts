@@ -31,7 +31,7 @@ export async function getCurrentUser() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || token.length > 128) return null;
   const result = await getPool().query(
-    `SELECT u.id, u.email, u.display_name
+    `SELECT u.id, u.email, u.display_name, u.username
        FROM public.oriant_calls_sessions s
        JOIN public.oriant_calls_users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now()
