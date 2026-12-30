@@ -9,7 +9,7 @@ export function getPool() {
   if (!globalForPg.oriantCallsPool) {
     globalForPg.oriantCallsPool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined,
+      ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : undefined,
       max: 5,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 8_000,
