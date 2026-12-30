@@ -65,12 +65,10 @@ export async function POST(request: Request) {
       const row = existing.rows[0];
       if (row.status === "accepted") return NextResponse.json({ error: "Вы уже друзья." }, { status: 409 });
       if (row.status === "pending") return NextResponse.json({ error: row.requester_id === user.id ? "Заявка уже отправлена." : "Этот пользователь уже отправил вам заявку — примите её во входящих." }, { status: 409 });
-      if (row.requester_id === user.id) {
-        await db.query("UPDATE public.oriant_calls_friendships SET status='pending', updated_at=now() WHERE id=$1", [row.id]);
-      } else {
-        await db.query("UPDATE public.oriant_calls_friendships SET status='pending', updated_at=now() WHERE id=$1", [row.id]);
-        return NextResponse.json({ message: "Заявка отправлена. Пользователь сможет принять её." }, { status: 201 });
-      }
+      await db.query(
+        "UPDATE public.oriant_calls_friendships SET requester_id=$1, addressee_id=$2, status='pending', updated_at=now() WHERE id=$3",
+        [user.id, target.id, row.id],
+      );
     } else {
       await db.query("INSERT INTO public.oriant_calls_friendships (requester_id, addressee_id) VALUES ($1,$2)", [user.id, target.id]);
     }
