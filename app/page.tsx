@@ -9,7 +9,7 @@ import {
   Sparkles, Users, Volume2, Waves, X
 } from "lucide-react";
 
-type User = { id: string; email: string; display_name: string };
+type User = { id: string; email: string; display_name: string; username: string | null };
 type Room = { id: string; invite_code: string; title: string; people: number; status: string; created_at: string; max_participants: number };
 
 export default function Home() {
@@ -92,7 +92,7 @@ export default function Home() {
         <div className="side-label side-label-row">Ваши комнаты <button className="icon-button tiny" onClick={() => user ? setShowCreate(true) : router.push("/login")} aria-label="Создать комнату"><Plus size={16}/></button></div>
         <div className="side-rooms">{rooms.slice(0,4).map(room => <button key={room.id} className="side-room" onClick={() => router.push("/room/" + room.invite_code)}><span className="room-dot lavender"/><span>{room.title}</span></button>)}</div>
         <div className="sidebar-bottom">
-          <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
+          <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.username || user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
           {showProfile && <div className="profile-menu">{user ? <><Link href="/settings"><Settings2 size={15}/>Настройки</Link><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login"><LogOut size={15}/>Войти</Link><Link href="/register"><Plus size={15}/>Создать аккаунт</Link></>}</div>}
         </div>
       </aside>
@@ -104,7 +104,7 @@ export default function Home() {
             <div className="call-view">
               <button className="back-link" onClick={() => setActive(null)}>← Все комнаты</button>
               <div className="call-heading"><div><div className="eyebrow"><span className="pulse"/>КОМНАТА</div><h1>{active.title}</h1><p>Комната создана. Поделитесь приглашением, чтобы позвать участников.</p></div><button className="invite-button" onClick={copyInvite}>{copied ? <Check size={17}/> : <Link2 size={17}/>} {copied ? "Ссылка скопирована" : "Пригласить"}</button></div>
-              <div className="call-stage"><div className="stage-glow"/><div className="stage-center"><div className="sound-orb"><AudioLines size={42}/></div><h2>Комната готова</h2><p>Голосовая передача ещё не подключена</p><div className="participant-row"><span className="avatar large">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="participant-name">{user?.display_name || user?.email || "Вы"}<small>Организатор</small></span><span className="you-speaking"><span/>Комната создана</span></div></div><div className="call-controls"><button className={muted ? "control muted" : "control"} onClick={() => setMuted(!muted)}>{muted ? <MicOff size={20}/> : <Mic size={20}/>}<span>{muted ? "Включить микрофон" : "Микрофон"}</span></button><button className="control"><Volume2 size={20}/><span>Звук</span></button><button className="control leave" onClick={() => setActive(null)}><LogOut size={20}/><span>Закрыть</span></button></div></div>
+              <div className="call-stage"><div className="stage-glow"/><div className="stage-center"><div className="sound-orb"><AudioLines size={42}/></div><h2>Комната готова</h2><p>Голосовая передача ещё не подключена</p><div className="participant-row"><span className="avatar large">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="participant-name">{user?.username || user?.display_name || user?.email || "Вы"}<small>Организатор</small></span><span className="you-speaking"><span/>Комната создана</span></div></div><div className="call-controls"><button className={muted ? "control muted" : "control"} onClick={() => setMuted(!muted)}>{muted ? <MicOff size={20}/> : <Mic size={20}/>}<span>{muted ? "Включить микрофон" : "Микрофон"}</span></button><button className="control"><Volume2 size={20}/><span>Звук</span></button><button className="control leave" onClick={() => setActive(null)}><LogOut size={20}/><span>Закрыть</span></button></div></div>
               <div className="call-foot"><span><ShieldCheck size={16}/> Доступ по уникальной ссылке</span><span><Users size={16}/> {active.people} участников</span></div>
             </div>
           ) : (
