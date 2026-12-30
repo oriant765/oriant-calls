@@ -15,9 +15,10 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
       `UPDATE public.oriant_calls_participants p SET last_seen_at=now()
        FROM public.oriant_calls_rooms r
        WHERE p.room_id=r.id AND r.invite_code=$1 AND p.participant_token_hash=$2 AND p.left_at IS NULL
-       RETURNING p.id`,
+       RETURNING p.id, p.room_id`,
       [code, hash],
     );
+    if (result.rows[0]) await getPool().query("UPDATE public.oriant_calls_rooms SET empty_since = NULL WHERE id = $1 AND status = 'active'", [result.rows[0].room_id]);
     return NextResponse.json({ ok: Boolean(result.rowCount) }, { status: result.rowCount ? 200 : 404 });
   } catch (error) {
     console.error("room heartbeat failed", error);
