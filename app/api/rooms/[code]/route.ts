@@ -13,7 +13,7 @@ export async function GET(_request: Request, context: Context) {
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) return NextResponse.json({ error: "Ссылка недействительна." }, { status: 404 });
     const result = await getPool().query(
       `SELECT r.id, r.title, r.status, r.max_participants, r.expires_at,
-              u.display_name AS host_name,
+              COALESCE(NULLIF(u.username, ''), u.display_name) AS host_name,
               (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL) AS people
          FROM public.oriant_calls_rooms r
          JOIN public.oriant_calls_users u ON u.id = r.created_by
