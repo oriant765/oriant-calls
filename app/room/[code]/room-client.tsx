@@ -40,7 +40,7 @@ export default function RoomClient({ code }: { code:string }) {
     pc.onicecandidate=e=>{if(e.candidate)send({type:"ice",to:id,data:e.candidate.toJSON()})};
     pc.ontrack=e=>{
       let audio=remoteAudio.current.get(id);
-      if(!audio){audio=new Audio();audio.autoplay=true;audio.playsInline=true;remoteAudio.current.set(id,audio)}
+      if(!audio){audio=new Audio();audio.autoplay=true;remoteAudio.current.set(id,audio)}
       audio.srcObject=e.streams[0];
       void audio.play().catch(()=>{});
     };
