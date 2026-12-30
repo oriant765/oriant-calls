@@ -83,7 +83,10 @@ function installPermissions() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // The desktop client always loads the live web release. Clear Chromium cache
+  // before each app launch so a fresh start picks up the latest deployed UI/assets.
+  await session.defaultSession.clearCache();
   installPermissions();
   createWindow();
 
