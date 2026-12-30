@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
 
 const schema = z.object({ participantToken: z.string().min(30).max(128) });
 
@@ -10,17 +9,12 @@ function sign(payload: Record<string, unknown>, secret: string) {
   const header = Buffer.from(JSON.stringify({ alg:"HS256", typ:"JWT" })).toString("base64url");
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const data = header + "." + body;
-  const signature = requireHmac(data, secret);
+  const signature = createHmac("sha256", secret).update(data).digest("base64url");
   return data + "." + signature;
-}
-function requireHmac(data: string, secret: string) {
-  return createHash("sha256").update(secret + "." + data).digest("base64url");
 }
 
 export async function POST(request: Request, context: { params: Promise<{ code: string }> }) {
   try {
-    const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ error:"Войдите в аккаунт, чтобы получить доступ к звонку." }, { status:401 });
     const { code } = await context.params;
     const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error:"Сессия участника недействительна." }, { status:400 });
