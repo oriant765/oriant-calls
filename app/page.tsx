@@ -24,6 +24,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [showRecent, setShowRecent] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -48,7 +49,10 @@ export default function Home() {
     return () => { alive = false; };
   }, []);
 
-  const visibleRooms = useMemo(() => rooms.filter(r => r.title.toLowerCase().includes(query.toLowerCase())), [rooms, query]);
+  const visibleRooms = useMemo(() => {
+    const filtered = rooms.filter(r => r.title.toLowerCase().includes(query.toLowerCase()));
+    return showRecent ? [...filtered].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8) : filtered;
+  }, [rooms, query, showRecent]);
 
   async function createRoom() {
     const title = roomName.trim();
@@ -82,21 +86,19 @@ export default function Home() {
     <main className="app-shell">
       <aside className="sidebar">
         <Link className="brand" href="/"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></Link>
-        <div className="side-label">Рабочее пространство</div>
-        <button className="nav-item selected" onClick={() => setActive(null)}><LayoutGrid size={18}/>Комнаты<span className="nav-count">{rooms.length}</span></button>
-        <button className="nav-item" onClick={() => setActive(null)}><Waves size={18}/>Недавние</button>
+        <button className={`nav-item ${!showRecent ? "selected" : ""}`} onClick={() => {setActive(null);setShowRecent(false)}}><LayoutGrid size={18}/>Комнаты<span className="nav-count">{rooms.length}</span></button>
+        <button className={`nav-item ${showRecent ? "selected" : ""}`} onClick={() => {setActive(null);setShowRecent(true)}}><Waves size={18}/>Недавние</button>
         <div className="side-divider"/>
         <div className="side-label side-label-row">Ваши комнаты <button className="icon-button tiny" onClick={() => user ? setShowCreate(true) : router.push("/login")} aria-label="Создать комнату"><Plus size={16}/></button></div>
         <div className="side-rooms">{rooms.slice(0,4).map(room => <button key={room.id} className="side-room" onClick={() => router.push("/room/" + room.invite_code)}><span className="room-dot lavender"/><span>{room.title}</span></button>)}</div>
         <div className="sidebar-bottom">
-          <div className="help-card"><span className="help-icon"><CircleHelp size={17}/></span><div><b>Нужна помощь?</b><small>Как пользоваться Oriant Calls</small></div><ChevronDown size={15}/></div>
           <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
           {showProfile && <div className="profile-menu">{user ? <><Link href="/settings"><Settings2 size={15}/>Настройки</Link><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login"><LogOut size={15}/>Войти</Link><Link href="/register"><Plus size={15}/>Создать аккаунт</Link></>}</div>}
         </div>
       </aside>
 
       <section className="main-area">
-        <header className="topbar"><div className="breadcrumbs">Рабочее пространство <span>/</span> <b>{active ? active.title : "Комнаты"}</b></div><div className="top-actions"><button className="icon-button" aria-label="Уведомления"><Bell size={18}/></button><span className="top-avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span></div></header>
+        <header className="topbar"><div className="breadcrumbs">{active ? active.title : ""}</div><div className="top-actions"><button className="icon-button" aria-label="Уведомления"><Bell size={18}/></button><span className="top-avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span></div></header>
         <div className="content">
           {active ? (
             <div className="call-view">
@@ -107,12 +109,11 @@ export default function Home() {
             </div>
           ) : (
             <>
-              <div className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> ВАШЕ ПРОСТРАНСТВО ДЛЯ ОБЩЕНИЯ</div><h1>Хорошо, что вы здесь.</h1><p className="welcome-sub">Создайте голосовую комнату и позовите тех, с кем хочется поговорить.</p></div><div className="welcome-art" aria-hidden="true"><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-core"><AudioLines size={32}/></div><span className="art-dot dot-a"/><span className="art-dot dot-b"/><span className="art-dot dot-c"/></div></div>
+              <div className="welcome-row"><div><h1>Хорошо, что вы здесь.</h1></div><div className="welcome-art" aria-hidden="true"><div className="art-ring ring-one"/><div className="art-ring ring-two"/><div className="art-core"><AudioLines size={32}/></div><span className="art-dot dot-a"/><span className="art-dot dot-b"/><span className="art-dot dot-c"/></div></div>
               <div className="quick-actions"><button className="primary-button" onClick={() => user ? setShowCreate(true) : router.push("/login")}><Plus size={18}/> Создать комнату</button>{!user && <button className="secondary-button" onClick={() => router.push("/register")}>Создать аккаунт <span>→</span></button>}</div>
-              <div className="section-heading"><div><h2>Ваши комнаты</h2><p>{user ? "Все ваши разговоры в одном месте" : "Войдите, чтобы сохранять и создавать комнаты"}</p></div><div className="search-box"><Search size={16}/><input placeholder="Найти комнату..." value={query} onChange={e => setQuery(e.target.value)}/></div></div>
+              <div className="section-heading"><div><h2>{showRecent ? "Недавние комнаты" : "Ваши комнаты"}</h2><p>{showRecent ? "Последние созданные комнаты" : user ? "Все ваши разговоры в одном месте" : "Войдите, чтобы сохранять и создавать комнаты"}</p></div><div className="search-box"><Search size={16}/><input placeholder="Найти комнату..." value={query} onChange={e => setQuery(e.target.value)}/></div></div>
               {error && <div className="auth-error" role="alert">{error}</div>}
               {loading ? <div className="empty-state">Загружаем ваши комнаты…</div> : !user ? <div className="empty-state">Войдите в аккаунт или зарегистрируйтесь, чтобы начать.</div> : <div className="room-list">{visibleRooms.map(room => <button className="room-card" key={room.id} onClick={() => router.push("/room/" + room.invite_code)}><span className="room-symbol lavender">{room.title.slice(0,2).toUpperCase()}</span><span className="room-info"><b>{room.title}</b><small>{new Date(room.created_at).toLocaleDateString("ru-RU")} · до {room.max_participants} участников</small></span><span className="room-members"><Users size={15}/>{room.people}</span><span className="room-open">Открыть <span>→</span></span></button>)}{visibleRooms.length===0&&<div className="empty-state">Комнат пока нет. Создайте первую.</div>}</div>}
-              <div className="bottom-note"><div className="note-icon"><ShieldCheck size={19}/></div><div><b>Ваши разговоры остаются приватными</b><p>Управляйте доступом к комнатам и приглашайте только тех, кого хотите видеть.</p></div></div>
             </>
           )}
         </div>
