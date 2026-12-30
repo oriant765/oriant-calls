@@ -27,7 +27,7 @@ export async function expireEmptyRooms() {
   );
   const closed = await db.query(
     `UPDATE public.oriant_calls_rooms r
-        SET status = 'closed', ended_at = now()
+        SET status = 'ended', ended_at = now()
       WHERE r.status = 'active'
         AND r.empty_since <= now() - interval '2 minutes'
         AND NOT EXISTS (
