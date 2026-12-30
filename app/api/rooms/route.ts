@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { expireEmptyRooms } from "@/lib/rooms";
 
 const schema = z.object({ title: z.string().trim().min(1).max(80), maxParticipants: z.number().int().min(2).max(32).optional().default(8) });
 
@@ -10,6 +11,7 @@ export async function GET() {
   try {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "Требуется вход в аккаунт." }, { status: 401 });
+    await expireEmptyRooms();
     const result = await getPool().query(
       `SELECT r.id, r.invite_code, r.title, r.status, r.max_participants, r.created_at,
               (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL AND p.last_seen_at > now() - interval '45 seconds') AS people
