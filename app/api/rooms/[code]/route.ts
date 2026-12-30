@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: Context) {
     const result = await getPool().query(
       `SELECT r.id, r.title, r.status, r.max_participants, r.expires_at,
               COALESCE(NULLIF(u.username, ''), u.display_name) AS host_name,
-              (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL) AS people
+              (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL AND p.last_seen_at > now() - interval '45 seconds') AS people
          FROM public.oriant_calls_rooms r
          JOIN public.oriant_calls_users u ON u.id = r.created_by
         WHERE r.invite_code = $1 AND r.expires_at > now()
