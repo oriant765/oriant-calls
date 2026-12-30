@@ -22,6 +22,7 @@ export default function RoomClient({ code }: { code:string }) {
   const stream=useRef<MediaStream|null>(null);
   const pcs=useRef<Map<string,RTCPeerConnection>>(new Map());
   const participantId=useRef("");
+  const participantToken=useRef("");
   const remoteAudio=useRef<Map<string,HTMLAudioElement>>(new Map());
 
   useEffect(()=>{
@@ -73,6 +74,7 @@ export default function RoomClient({ code }: { code:string }) {
       const response=await fetch("/api/rooms/"+code,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({displayName:name.trim()})});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Не удалось войти в комнату");
       participantId.current=data.participant.id;
+      participantToken.current=data.participantToken;
       setParticipants([{id:data.participant.id,display_name:data.participant.display_name}]);
       setJoined(true);
       try{stream.current=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
@@ -85,7 +87,7 @@ export default function RoomClient({ code }: { code:string }) {
   }
 
   function toggleMute(){const next=!muted;setMuted(next);stream.current?.getAudioTracks().forEach(t=>t.enabled=!next)}
-  function leave(){send({type:"leave",to:""});ws.current?.close();pcs.current.forEach(pc=>pc.close());pcs.current.clear();remoteAudio.current.forEach(a=>{a.pause();a.srcObject=null});remoteAudio.current.clear();stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setJoined(false);setParticipants([]);setVoiceState("Не подключено")}
+  function leave(){send({type:"leave",to:""});if(participantToken.current){void fetch("/api/rooms/"+code+"/leave",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({participantToken:participantToken.current})})}participantToken.current="";ws.current?.close();pcs.current.forEach(pc=>pc.close());pcs.current.clear();remoteAudio.current.forEach(a=>{a.pause();a.srcObject=null});remoteAudio.current.clear();stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setJoined(false);setParticipants([]);setVoiceState("Не подключено")}
   async function copy(){try{await navigator.clipboard.writeText(window.location.href);setCopied(true);window.setTimeout(()=>setCopied(false),1500)}catch{setError("Не удалось скопировать ссылку")}}
   useEffect(()=>()=>{ws.current?.close();pcs.current.forEach(pc=>pc.close());stream.current?.getTracks().forEach(t=>t.stop())},[]);
 
