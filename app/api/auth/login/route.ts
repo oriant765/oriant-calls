@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const rateKey = `${email}:${clientIp}`;
     if (await checkAuthRateLimit(rateKey)) return NextResponse.json({ error: "Слишком много попыток. Попробуйте через 15 минут." }, { status: 429 });
     const result = await getPool().query(
-      "SELECT id, email, display_name, password_hash FROM public.oriant_calls_users WHERE email_normalized = $1 LIMIT 1",
+      "SELECT id, email, display_name, username, password_hash FROM public.oriant_calls_users WHERE email_normalized = $1 LIMIT 1",
       [email],
     );
     const user = result.rows[0];
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     }
     await clearAuthFailures(rateKey);
     await createSession(user.id);
-    return NextResponse.json({ user: { id: user.id, email: user.email, display_name: user.display_name } });
+    return NextResponse.json({ user: { id: user.id, email: user.email, display_name: user.display_name, username: user.username } });
   } catch (error) {
     console.error("login failed", error);
     return NextResponse.json({ error: "Не удалось выполнить вход. Попробуйте позже." }, { status: 500 });
