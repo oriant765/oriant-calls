@@ -1,8 +1,13 @@
 {
-  "name":"oriant-calls-signaling",
-  "version":"1.0.0",
-  "private":true,
-  "type":"module",
-  "scripts":{"start":"node server.js"},
-  "dependencies":{"ws":"^8.18.0"}
+  "name": "oriant-calls-signaling",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "ioredis": "^5.4.2"
+  }
 }
