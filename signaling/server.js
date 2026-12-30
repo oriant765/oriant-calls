@@ -105,11 +105,11 @@ const wss = new WebSocketServer({ noServer:true, maxPayload: 64 * 1024 });
 server.on("upgrade", (req, socket, head) => {
   const origin = req.headers.origin;
   if (ALLOWED_ORIGINS.length && (!origin || !ALLOWED_ORIGINS.includes(origin))) {
-    socket.write("HTTP/1.1 403 Forbidden\\r\\n\\r\\n"); socket.destroy(); return;
+    socket.write("HTTP/1.1 403 Forbidden\r\n\r\n"); socket.destroy(); return;
   }
   const url = new URL(req.url || "/", "http://localhost");
   const claims = verifyToken(url.searchParams.get("token") || "");
-  if (!claims) { socket.write("HTTP/1.1 401 Unauthorized\\r\\n\\r\\n"); socket.destroy(); return; }
+  if (!claims) { socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n"); socket.destroy(); return; }
   wss.handleUpgrade(req, socket, head, ws => {
     ws.claims = claims;
     wss.emit("connection", ws, req);
