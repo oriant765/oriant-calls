@@ -265,3 +265,22 @@ html.dark .friend-chip,html.dark .friend-row{border-color:var(--line)}
 html.dark .mobile-nav{background:#1a1d29;border-color:var(--line)}
 html.dark .mobile-nav-item{color:var(--muted)}
 html.dark .mobile-nav-item.selected{color:#b5b6ff}
+
+/* Dark theme: friends panel and its controls */
+html.dark .friends-panel{background:var(--surface);color:var(--ink);border-color:var(--line)}
+html.dark .friends-head h2{color:var(--ink)}
+html.dark .friends-head p{color:var(--muted)}
+html.dark .eyebrow{color:#a7a8f4}
+html.dark .friends-total{background:#30314f;color:#c5c6ff}
+html.dark .friend-add-row input{background:#141722;color:var(--ink);border-color:var(--line)}
+html.dark .friend-add-row input:focus{border-color:#7778ed;box-shadow:0 0 0 3px #7778ed30}
+html.dark .friend-add-row input::placeholder{color:#858b9b}
+html.dark .friend-chip{background:#25283a;border-color:var(--line);color:#d8dbea}
+html.dark .friends-empty{background:#202332;border-color:var(--line);color:var(--muted)}
+html.dark .friend-subsection> b{color:#e2e5ef}
+html.dark .friend-name b{color:var(--ink)}
+html.dark .friend-name small{color:var(--muted)}
+html.dark .friend-accept,html.dark .friend-decline{background:#25283a;border-color:var(--line);color:#c3c4ff}
+html.dark .friend-accept{background:#30314f;border-color:#42446c}
+html.dark .friend-decline{color:#aeb3c1}
+html.dark .friend-feedback{color:#b5b6ff}
