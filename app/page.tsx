@@ -141,7 +141,7 @@ export default function Home() {
         <div className="side-label side-label-row">Ваши комнаты <button className="icon-button tiny" onClick={() => user ? setShowCreate(true) : router.push("/login")} aria-label="Создать комнату"><Plus size={16}/></button></div>
         <div className="side-rooms">{rooms.slice(0,4).map(room => <button key={room.id} className="side-room" onClick={() => router.push("/room/" + room.invite_code)}><span className="room-dot lavender"/><span>{room.title}</span></button>)}</div>
         <div className="sidebar-bottom">
-          <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.username || user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
+          <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.username || user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.username || user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
           {showProfile && <div className="profile-menu">{user ? <><Link href="/settings"><Settings2 size={15}/>Настройки</Link><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login"><LogOut size={15}/>Войти</Link><Link href="/register"><Plus size={15}/>Создать аккаунт</Link></>}</div>}
         </div>
       </aside>
