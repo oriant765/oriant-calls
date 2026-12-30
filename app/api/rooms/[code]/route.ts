@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { expireEmptyRooms } from "@/lib/rooms";
 
 type Context = { params: Promise<{ code: string }> };
 const joinSchema = z.object({ displayName: z.string().trim().max(80).optional().default("") });
@@ -10,6 +11,7 @@ const joinSchema = z.object({ displayName: z.string().trim().max(80).optional().
 export async function GET(_request: Request, context: Context) {
   try {
     const { code } = await context.params;
+    await expireEmptyRooms();
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) return NextResponse.json({ error: "Ссылка недействительна." }, { status: 404 });
     const result = await getPool().query(
       `SELECT r.id, r.title, r.status, r.max_participants, r.expires_at,
@@ -39,6 +41,7 @@ export async function POST(request: Request, context: Context) {
     const user = await getCurrentUser();
     const displayName = user?.username || parsed.data.displayName;
     if (!displayName) return NextResponse.json({ error: "Введите имя участника." }, { status: 400 });
+    await expireEmptyRooms();
     await client.query("BEGIN");
     const found = await client.query(
       "SELECT id, max_participants FROM public.oriant_calls_rooms WHERE invite_code = $1 AND status = 'active' AND expires_at > now() FOR UPDATE",
@@ -49,6 +52,7 @@ export async function POST(request: Request, context: Context) {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Комната не найдена или уже закрыта." }, { status: 404 });
     }
+    await client.query("UPDATE public.oriant_calls_rooms SET empty_since = NULL WHERE id = $1", [target.id]);
     const count = await client.query(
       "SELECT count(*)::int AS total FROM public.oriant_calls_participants WHERE room_id = $1 AND left_at IS NULL",
       [target.id],
