@@ -126,3 +126,6 @@ button{cursor:pointer}
 .auth-error{color:#cb5c6c;font-size:10px;margin-top:-3px}
 .auth-footer{position:absolute;bottom:22px;color:#a5a9b3;font-size:10px}
 @media(max-width:520px){.auth-page{padding:65px 16px 55px}.auth-back{left:18px;top:20px}.auth-card{padding:28px 22px}.auth-card h1{font-size:27px}}
+
+.profile-menu a{width:100%;display:flex;gap:9px;align-items:center;padding:10px;border:0;background:white;text-align:left;border-radius:7px;color:#666c7a;font-size:12px;text-decoration:none}
+.profile-menu a:hover{background:#f6f6fb}
