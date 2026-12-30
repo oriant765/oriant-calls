@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   AudioLines, Bell, Check, ChevronDown, CircleHelp, Headphones, LayoutGrid,
   Link2, LogOut, Mic, MicOff, Plus, Search, Settings2, ShieldCheck,
@@ -80,7 +81,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="/"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></a>
+        <Link className="brand" href="/"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></Link>
         <div className="side-label">Рабочее пространство</div>
         <button className="nav-item selected" onClick={() => setActive(null)}><LayoutGrid size={18}/>Комнаты<span className="nav-count">{rooms.length}</span></button>
         <button className="nav-item" onClick={() => setActive(null)}><Waves size={18}/>Недавние</button>
@@ -90,7 +91,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="help-card"><span className="help-icon"><CircleHelp size={17}/></span><div><b>Нужна помощь?</b><small>Как пользоваться Oriant Calls</small></div><ChevronDown size={15}/></div>
           <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span><span className="profile-copy"><b>{user ? user.display_name || user.email : "Мой аккаунт"}</b><small>{user ? user.email : "Войти в аккаунт"}</small></span><ChevronDown size={16}/></button>
-          {showProfile && <div className="profile-menu">{user ? <><a href="/settings"><Settings2 size={15}/>Настройки</a><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><a href="/login"><LogOut size={15}/>Войти</a><a href="/register"><Plus size={15}/>Создать аккаунт</a></>}</div>}
+          {showProfile && <div className="profile-menu">{user ? <><Link href="/settings"><Settings2 size={15}/>Настройки</a><button onClick={signOut}><LogOut size={15}/>Выйти</button></> : <><Link href="/login"><LogOut size={15}/>Войти</a><Link href="/register"><Plus size={15}/>Создать аккаунт</a></>}</div>}
         </div>
       </aside>
 
