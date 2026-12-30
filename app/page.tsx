@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  AudioLines, Bell, Check, ChevronDown, CircleHelp, Headphones, LayoutGrid,
+  AudioLines, Check, ChevronDown, CircleHelp, Headphones, LayoutGrid,
   Link2, LogOut, Mic, MicOff, Plus, Search, Settings2, ShieldCheck,
   Sparkles, Users, Volume2, Waves, X, UserRound
 } from "lucide-react";
