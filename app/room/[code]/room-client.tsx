@@ -62,7 +62,7 @@ export default function RoomClient({ code }: { code:string }) {
       } else if(msg.type==="participant-joined"&&msg.participant){setParticipants(p=>[...p.filter(x=>x.id!==msg.participant!.participantId),{id:msg.participant!.participantId,display_name:msg.participant!.displayName}]);const id=msg.participant.participantId;if(participantId.current<id){const pc=getPeer(id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);send({type:"offer",to:id,data:offer})}}
       else if(msg.type==="participant-left"&&msg.participantId){pcs.current.get(msg.participantId)?.close();pcs.current.delete(msg.participantId);remoteAudio.current.get(msg.participantId)?.remove();remoteAudio.current.delete(msg.participantId);setParticipants(p=>p.filter(x=>x.id!==msg.participantId))}
       else if(msg.type==="offer"&&msg.from&&msg.data){const pc=getPeer(msg.from);await pc.setRemoteDescription(msg.data as RTCSessionDescriptionInit);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);send({type:"answer",to:msg.from,data:answer})}
-      else if(msg.type==="answer"&&msg.from&&msg.data){const pc=pcs.current.get(msg.from);if(pc)await pc.setRemoteDescription(msg.data)}
+      else if(msg.type==="answer"&&msg.from&&msg.data){const pc=pcs.current.get(msg.from);if(pc)await pc.setRemoteDescription(msg.data as RTCSessionDescriptionInit)}
       else if(msg.type==="ice"&&msg.from&&msg.data){const pc=getPeer(msg.from);try{await pc.addIceCandidate(msg.data as RTCIceCandidateInit)}catch{}}
       else if(msg.type==="error")setError(msg.message||"Ошибка голосовой комнаты");
     };
