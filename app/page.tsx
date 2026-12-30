@@ -56,7 +56,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="help-card"><span className="help-icon"><CircleHelp size={17}/></span><div><b>Нужна помощь?</b><small>Как пользоваться Oriant Calls</small></div><ChevronDown size={15}/></div>
           <button className="profile" onClick={() => setShowProfile(!showProfile)}><span className="avatar">О</span><span className="profile-copy"><b>Мой аккаунт</b><small>Войти в аккаунт</small></span><ChevronDown size={16}/></button>
-          {showProfile && <div className="profile-menu"><button><LogOut size={15}/>Войти или зарегистрироваться</button><button><Settings2 size={15}/>Настройки</button></div>}
+          {showProfile && <div className="profile-menu"><a href="/login"><LogOut size={15}/>Войти или зарегистрироваться</a><a href="/login"><Settings2 size={15}/>Настройки</a></div>}
         </div>
       </aside>
 
