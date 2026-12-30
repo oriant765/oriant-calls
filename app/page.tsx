@@ -11,6 +11,7 @@ import {
 
 type User = { id: string; email: string; display_name: string; username: string | null };
 type Room = { id: string; invite_code: string; title: string; people: number; status: string; created_at: string; max_participants: number };
+type SocialData = { friends: {id:string;username:string|null;display_name:string}[]; incoming:{id:string;username:string|null;display_name:string;email:string}[]; outgoing:{id:string;username:string|null;display_name:string}[]; rooms:Room[] };
 
 export default function Home() {
   const router = useRouter();
@@ -26,6 +27,10 @@ export default function Home() {
   const [showProfile, setShowProfile] = useState(false);
   const [showRecent, setShowRecent] = useState(false);
   const [error, setError] = useState("");
+  const [social, setSocial] = useState<SocialData>({friends:[],incoming:[],outgoing:[],rooms:[]});
+  const [friendIdentifier, setFriendIdentifier] = useState("");
+  const [friendMessage, setFriendMessage] = useState("");
+  const [friendBusy, setFriendBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -40,19 +45,63 @@ export default function Home() {
           const data = await roomResponse.json();
           if (!roomResponse.ok) throw new Error(data.error || "Не удалось загрузить комнаты.");
           if (alive) setRooms(data.rooms || []);
+          const socialResponse = await fetch("/api/friends", { cache: "no-store" });
+          const socialData = await socialResponse.json();
+          if (alive && socialResponse.ok) setSocial(socialData);
         }
       } catch (e) {
         if (alive) setError(e instanceof Error ? e.message : "Не удалось загрузить данные.");
       } finally { if (alive) setLoading(false); }
     }
     load();
-    return () => { alive = false; };
+    const refresh = window.setInterval(async () => {
+      if (!alive) return;
+      try {
+        const [roomResponse, socialResponse] = await Promise.all([
+          fetch("/api/rooms", {cache:"no-store"}),
+          fetch("/api/friends", {cache:"no-store"})
+        ]);
+        const [roomData, socialData] = await Promise.all([roomResponse.json(), socialResponse.json()]);
+        if (alive && roomResponse.ok) setRooms(roomData.rooms || []);
+        if (alive && socialResponse.ok) setSocial(socialData);
+      } catch {}
+    }, 12000);
+    return () => { alive = false; window.clearInterval(refresh); };
   }, []);
 
   const visibleRooms = useMemo(() => {
     const filtered = rooms.filter(r => r.title.toLowerCase().includes(query.toLowerCase()));
     return showRecent ? [...filtered].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 8) : filtered;
   }, [rooms, query, showRecent]);
+
+  async function refreshSocial() {
+    const response = await fetch("/api/friends", {cache:"no-store"});
+    const data = await response.json();
+    if (response.ok) setSocial(data);
+  }
+
+  async function sendFriendRequest() {
+    if (!friendIdentifier.trim()) return;
+    setFriendBusy(true); setFriendMessage("");
+    try {
+      const response = await fetch("/api/friends", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifier:friendIdentifier.trim()})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось отправить заявку.");
+      setFriendMessage(data.message || "Заявка отправлена.");
+      setFriendIdentifier("");
+      await refreshSocial();
+    } catch (e) { setFriendMessage(e instanceof Error ? e.message : "Ошибка."); }
+    finally { setFriendBusy(false); }
+  }
+
+  async function answerFriendRequest(requestId:string, action:"accept"|"decline") {
+    try {
+      const response = await fetch("/api/friends", {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId,action})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось обработать заявку.");
+      await refreshSocial();
+    } catch (e) { setFriendMessage(e instanceof Error ? e.message : "Ошибка."); }
+  }
 
   async function createRoom() {
     const title = roomName.trim();
@@ -100,6 +149,16 @@ export default function Home() {
       <section className="main-area">
         <header className="topbar"><div className="breadcrumbs">{active ? active.title : ""}</div><div className="top-actions"><button className="icon-button" aria-label="Уведомления"><Bell size={18}/></button><span className="top-avatar">{user ? (user.display_name || user.email).slice(0,1).toUpperCase() : "?"}</span></div></header>
         <div className="content">
+          {user && !active && <section className="friends-panel">
+            <div className="friends-head"><div><div className="eyebrow">ВАШЕ ОКРУЖЕНИЕ</div><h2>Друзья</h2><p>Добавляйте людей по нику или почте и заходите в их комнаты.</p></div><span className="friends-total">{social.friends.length} друзей</span></div>
+            <div className="friend-add-row"><input aria-label="Никнейм или почта" placeholder="Введите никнейм или почту" value={friendIdentifier} onChange={e=>setFriendIdentifier(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void sendFriendRequest()}}/><button className="primary-button" disabled={!friendIdentifier.trim()||friendBusy} onClick={()=>void sendFriendRequest()}>{friendBusy?"Отправляем…":"Добавить друга"}</button></div>
+            {friendMessage && <div className="friend-feedback">{friendMessage}</div>}
+            {social.incoming.length>0 && <div className="friend-subsection"><b>Входящие заявки</b>{social.incoming.map(item=><div className="friend-row" key={item.id}><span className="avatar">{(item.username||item.display_name).slice(0,1).toUpperCase()}</span><span className="friend-name"><b>{item.username||item.display_name}</b><small>{item.email}</small></span><button className="friend-accept" onClick={()=>void answerFriendRequest(item.id,"accept")}>Принять</button><button className="friend-decline" onClick={()=>void answerFriendRequest(item.id,"decline")}>Отклонить</button></div>)}</div>}
+            {social.outgoing.length>0 && <div className="friend-subsection"><b>Отправленные заявки</b>{social.outgoing.map(item=><div className="friend-row" key={item.id}><span className="avatar">{(item.username||item.display_name).slice(0,1).toUpperCase()}</span><span className="friend-name"><b>{item.username||item.display_name}</b><small>Ожидает подтверждения</small></span></div>)}</div>}
+            {social.friends.length>0 && <div className="friend-chips">{social.friends.map(item=><span className="friend-chip" key={item.id}><span className="friend-online-dot"/>{item.username||item.display_name}</span>)}</div>}
+            {social.rooms.length>0 && <div className="friend-subsection"><b>Комнаты друзей</b><div className="room-list">{social.rooms.map(room=><button className="room-card" key={room.id} onClick={()=>router.push("/room/"+room.invite_code)}><span className="room-symbol mint">{room.title.slice(0,2).toUpperCase()}</span><span className="room-info"><b>{room.title}</b><small>{room.host_name} · до {room.max_participants} участников</small></span><span className="room-members"><Users size={15}/>{room.people}</span><span className="room-open">Войти <span>→</span></span></button>)}</div></div>}
+            {social.friends.length===0&&social.incoming.length===0&&social.outgoing.length===0&&<div className="friends-empty">Пока нет друзей. Отправьте первую заявку по никнейму или почте.</div>}
+          </section>}
           {active ? (
             <div className="call-view">
               <button className="back-link" onClick={() => setActive(null)}>← Все комнаты</button>
