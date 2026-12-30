@@ -12,7 +12,7 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: "Требуется вход в аккаунт." }, { status: 401 });
     const result = await getPool().query(
       `SELECT r.id, r.invite_code, r.title, r.status, r.max_participants, r.created_at,
-              (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL) AS people
+              (SELECT count(*)::int FROM public.oriant_calls_participants p WHERE p.room_id = r.id AND p.left_at IS NULL AND p.last_seen_at > now() - interval '45 seconds') AS people
          FROM public.oriant_calls_rooms r
         WHERE r.created_by = $1 AND r.expires_at > now()
         ORDER BY r.created_at DESC LIMIT 100`,
