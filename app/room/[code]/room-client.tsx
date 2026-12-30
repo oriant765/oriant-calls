@@ -34,6 +34,28 @@ export default function RoomClient({ code }: { code:string }) {
     return()=>{live=false};
   },[code]);
 
+  useEffect(()=>{
+    if(joined)return;
+    let live=true;
+    const refresh=async()=>{
+      try{
+        const response=await fetch("/api/rooms/"+code,{cache:"no-store"});
+        const data=await response.json();
+        if(response.ok&&live)setRoom(data.room);
+      }catch{}
+    };
+    const timer=window.setInterval(refresh,5000);
+    return()=>{live=false;window.clearInterval(timer)};
+  },[code,joined]);
+
+  useEffect(()=>{
+    if(!joined||!participantToken.current)return;
+    const heartbeat=()=>{void fetch("/api/rooms/"+code+"/heartbeat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({participantToken:participantToken.current})}).catch(()=>{})};
+    heartbeat();
+    const timer=window.setInterval(heartbeat,15000);
+    return()=>window.clearInterval(timer);
+  },[code,joined]);
+
   const send=useCallback((payload:Record<string,unknown>)=>{if(ws.current?.readyState===WebSocket.OPEN)ws.current.send(JSON.stringify(payload))},[]);
 
   const getPeer=useCallback((id:string)=>{
