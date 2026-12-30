@@ -1,0 +1,9 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { AudioLines, ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+
+export default function LoginPage() {
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [show,setShow]=useState(false);
+  return <main className="auth-page"><Link href="/" className="auth-back"><ArrowLeft size={16}/> На главную</Link><section className="auth-card"><Link href="/" className="brand auth-brand"><span className="brand-mark"><AudioLines size={21}/></span><span>oriant<span className="brand-light">calls</span></span></Link><h1>С возвращением.</h1><p className="auth-sub">Войдите, чтобы продолжить общение.</p><form onSubmit={e=>e.preventDefault()}><label htmlFor="email">Электронная почта</label><div className="auth-input"><Mail size={17}/><input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)} required/></div><label htmlFor="password">Пароль</label><div className="auth-input"><LockKeyhole size={17}/><input id="password" type={show?"text":"password"} autoComplete="current-password" placeholder="Введите пароль" value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" onClick={()=>setShow(!show)} aria-label="Показать пароль">{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div><button className="primary-button auth-submit" type="submit">Войти <span>→</span></button></form><p className="auth-switch">Ещё нет аккаунта? <Link href="/register">Создать аккаунт</Link></p><div className="auth-security">Пароль хранится в защищённом виде. Подтверждение почты не требуется.</div></section><div className="auth-footer">Oriant Calls · Пространство для разговоров</div></main>;
+}
