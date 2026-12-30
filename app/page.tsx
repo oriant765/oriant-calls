@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 type User = { id: string; email: string; display_name: string; username: string | null };
-type Room = { id: string; invite_code: string; title: string; people: number; status: string; created_at: string; max_participants: number };
+type Room = { id: string; invite_code: string; title: string; people: number; status: string; created_at: string; max_participants: number; host_name?: string };
 type SocialData = { friends: {id:string;username:string|null;display_name:string}[]; incoming:{id:string;username:string|null;display_name:string;email:string}[]; outgoing:{id:string;username:string|null;display_name:string}[]; rooms:Room[] };
 
 export default function Home() {
